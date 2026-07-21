@@ -65,8 +65,8 @@ A modern, high-converting **dark-mode e-commerce web application** for **Rottwei
 
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/rottweiler-boxing.git
-cd rottweiler-boxing
+git clone https://github.com/Kaus-code/Rot-box.git
+cd Rot-box
 
 # Install dependencies
 npm install
