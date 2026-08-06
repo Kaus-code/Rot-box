@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, CreditCard, Lock, Truck, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, ShieldCheck, CreditCard, Lock, ArrowRight, AlertCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { soundManager } from '../../utils/SoundController';
 
@@ -9,7 +9,6 @@ export const CheckoutModal = () => {
     setIsCheckoutOpen,
     cartItems,
     grandTotal,
-    shippingFee,
     subtotal,
     discountAmount,
     completeOrder
@@ -17,23 +16,56 @@ export const CheckoutModal = () => {
 
   const [step, setStep] = useState(1); // 1: Shipping, 2: Payment
 
-  // Form inputs
-  const [fullName, setFullName] = useState('Alexander Wright');
-  const [email, setEmail] = useState('alexander.wright@combat.uk');
-  const [phone, setPhone] = useState('+44 7700 900077');
-  const [address, setAddress] = useState('24 Tactical Way, Boxing District');
-  const [city, setCity] = useState('London');
-  const [postcode, setPostcode] = useState('EC1A 1BB');
+  // Form inputs (start empty so users can enter real details)
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [postcode, setPostcode] = useState('');
   const [country, setCountry] = useState('United Kingdom');
 
-  const [cardNumber, setCardNumber] = useState('4532 •••• •••• 8942');
-  const [expDate, setExpDate] = useState('08/28');
-  const [cvv, setCvv] = useState('392');
+  const [cardNumber, setCardNumber] = useState('');
+  const [expDate, setExpDate] = useState('');
+  const [cvv, setCvv] = useState('');
+
+  const [errors, setErrors] = useState({});
 
   if (!isCheckoutOpen) return null;
 
+  const validateStep1 = () => {
+    const errs = {};
+    if (!fullName.trim()) errs.fullName = 'Full name is required';
+    if (!email.trim() || !email.includes('@')) errs.email = 'Valid email is required';
+    if (!phone.trim()) errs.phone = 'Phone number is required';
+    if (!address.trim()) errs.address = 'Street address is required';
+    if (!city.trim()) errs.city = 'City is required';
+    if (!postcode.trim()) errs.postcode = 'Postcode is required';
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const validateStep2 = () => {
+    const errs = {};
+    if (!cardNumber.trim() || cardNumber.replace(/\s/g, '').length < 12) errs.cardNumber = 'Enter a valid card number';
+    if (!expDate.trim()) errs.expDate = 'Expiry date required (MM/YY)';
+    if (!cvv.trim() || cvv.length < 3) errs.cvv = 'Valid CVV required';
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleNextStep = () => {
+    if (validateStep1()) {
+      soundManager.playClick();
+      setErrors({});
+      setStep(2);
+    }
+  };
+
   const handleSubmitOrder = (e) => {
     e.preventDefault();
+    if (!validateStep2()) return;
+
     const customerDetails = {
       fullName,
       email,
@@ -73,21 +105,21 @@ export const CheckoutModal = () => {
           </button>
         </div>
 
-        {/* Step Indicator */}
+        {/* Step Indicator Progress Bar */}
         <div className="grid grid-cols-2 text-xs font-mono text-center border-b border-hud-border bg-hud-card">
           <div
-            className={`py-2.5 font-bold uppercase transition-colors ${
+            className={`py-2.5 font-bold uppercase transition-colors flex items-center justify-center space-x-2 ${
               step === 1 ? 'bg-[#E63946] text-white' : 'text-slate-400'
             }`}
           >
-            1. DISPATCH ADDRESS
+            <span>1. DISPATCH ADDRESS</span>
           </div>
           <div
-            className={`py-2.5 font-bold uppercase transition-colors ${
+            className={`py-2.5 font-bold uppercase transition-colors flex items-center justify-center space-x-2 ${
               step === 2 ? 'bg-[#E63946] text-white' : 'text-slate-400'
             }`}
           >
-            2. PAYMENT AUTHORIZATION
+            <span>2. PAYMENT AUTHORIZATION</span>
           </div>
         </div>
 
@@ -100,76 +132,81 @@ export const CheckoutModal = () => {
               </h3>
 
               <div>
-                <label className="block text-slate-400 mb-1">FULL NAME / RECIPIENT</label>
+                <label className="block text-slate-400 mb-1">FULL NAME / RECIPIENT *</label>
                 <input
                   type="text"
-                  required
+                  placeholder="e.g. Alexander Wright"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                 />
+                {errors.fullName && <p className="text-[#E63946] text-[10px] mt-1">{errors.fullName}</p>}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">EMAIL ADDRESS (FOR RECEIPT)</label>
+                  <label className="block text-slate-400 mb-1">EMAIL ADDRESS *</label>
                   <input
                     type="email"
-                    required
+                    placeholder="alex@example.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                   />
+                  {errors.email && <p className="text-[#E63946] text-[10px] mt-1">{errors.email}</p>}
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">PHONE NUMBER (DISPATCH ALERTS)</label>
+                  <label className="block text-slate-400 mb-1">PHONE NUMBER *</label>
                   <input
                     type="tel"
-                    required
+                    placeholder="+44 7700 900000"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                   />
+                  {errors.phone && <p className="text-[#E63946] text-[10px] mt-1">{errors.phone}</p>}
                 </div>
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">STREET ADDRESS</label>
+                <label className="block text-slate-400 mb-1">STREET ADDRESS *</label>
                 <input
                   type="text"
-                  required
+                  placeholder="24 Tactical Way"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                 />
+                {errors.address && <p className="text-[#E63946] text-[10px] mt-1">{errors.address}</p>}
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">CITY</label>
+                  <label className="block text-slate-400 mb-1">CITY *</label>
                   <input
                     type="text"
-                    required
+                    placeholder="London"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                   />
+                  {errors.city && <p className="text-[#E63946] text-[10px] mt-1">{errors.city}</p>}
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">POSTCODE</label>
+                  <label className="block text-slate-400 mb-1">POSTCODE *</label>
                   <input
                     type="text"
-                    required
+                    placeholder="EC1A 1BB"
                     value={postcode}
                     onChange={(e) => setPostcode(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                   />
+                  {errors.postcode && <p className="text-[#E63946] text-[10px] mt-1">{errors.postcode}</p>}
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1">COUNTRY</label>
                   <input
                     type="text"
-                    required
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
@@ -185,14 +222,14 @@ export const CheckoutModal = () => {
                 PAYMENT AUTHORIZATION
               </h3>
 
-              {/* Order Summary Mini Box */}
-              <div className="bg-hud-card p-3 rounded border border-hud-border/80 flex items-center justify-between text-xs font-mono">
+              {/* Order Summary Box */}
+              <div className="bg-hud-card p-3.5 rounded border border-hud-border/80 flex items-center justify-between text-xs font-mono">
                 <div>
                   <span className="text-slate-400">ITEMS ({cartItems.length}):</span>
                   <span className="text-slate-200 font-bold ml-2">£{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="text-right">
-                  <span className="text-slate-400">TOTAL TO CHARGE:</span>
+                  <span className="text-slate-400">TOTAL:</span>
                   <span className="text-[#E63946] font-display font-black text-sm ml-2">
                     £{grandTotal.toFixed(2)} GBP
                   </span>
@@ -200,39 +237,42 @@ export const CheckoutModal = () => {
               </div>
 
               <div>
-                <label className="block text-slate-400 mb-1">CREDIT CARD NUMBER</label>
+                <label className="block text-slate-400 mb-1">CREDIT CARD NUMBER *</label>
                 <div className="relative">
                   <input
                     type="text"
-                    required
+                    placeholder="4532 0000 0000 0000"
                     value={cardNumber}
                     onChange={(e) => setCardNumber(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                   />
                   <CreditCard className="w-4 h-4 text-slate-400 absolute right-3 top-2.5" />
                 </div>
+                {errors.cardNumber && <p className="text-[#E63946] text-[10px] mt-1">{errors.cardNumber}</p>}
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-400 mb-1">EXPIRY DATE (MM/YY)</label>
+                  <label className="block text-slate-400 mb-1">EXPIRY DATE (MM/YY) *</label>
                   <input
                     type="text"
-                    required
+                    placeholder="08/28"
                     value={expDate}
                     onChange={(e) => setExpDate(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                   />
+                  {errors.expDate && <p className="text-[#E63946] text-[10px] mt-1">{errors.expDate}</p>}
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1">CVV / CVC CODE</label>
+                  <label className="block text-slate-400 mb-1">CVV CODE *</label>
                   <input
                     type="text"
-                    required
+                    placeholder="123"
                     value={cvv}
                     onChange={(e) => setCvv(e.target.value)}
                     className="w-full bg-hud-card border border-hud-border text-slate-200 px-3 py-2 rounded focus:outline-none focus:border-[#E63946]"
                   />
+                  {errors.cvv && <p className="text-[#E63946] text-[10px] mt-1">{errors.cvv}</p>}
                 </div>
               </div>
 
@@ -249,7 +289,7 @@ export const CheckoutModal = () => {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="px-4 py-2 bg-hud-card hover:bg-hud-panel border border-hud-border text-slate-300 font-display font-bold uppercase rounded"
+                className="px-4 py-2 bg-hud-card hover:bg-hud-panel border border-hud-border text-slate-300 font-display font-bold uppercase rounded text-xs"
               >
                 BACK TO ADDRESS
               </button>
@@ -258,10 +298,7 @@ export const CheckoutModal = () => {
             {step === 1 ? (
               <button
                 type="button"
-                onClick={() => {
-                  soundManager.playClick();
-                  setStep(2);
-                }}
+                onClick={handleNextStep}
                 className="px-6 py-3 bg-[#E63946] hover:bg-[#FF2A3B] text-white font-display font-bold text-xs tracking-wider uppercase clip-tactical flex items-center space-x-2 shadow-hud-red"
               >
                 <span>CONTINUE TO PAYMENT</span>

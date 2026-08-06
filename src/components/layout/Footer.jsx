@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Truck, RotateCcw, Lock, Send, Award, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Truck, RotateCcw, Lock, Send, Award, CheckCircle2 } from 'lucide-react';
 import { soundManager } from '../../utils/SoundController';
 
 export const Footer = () => {
@@ -102,10 +103,11 @@ export const Footer = () => {
             TACTICAL WEAPONRY
           </h5>
           <ul className="space-y-2 text-xs font-mono">
-            <li><a href="#weapon-inspect" className="hover:text-[#E63946] transition-colors">APEX-V1 Glove Inspect</a></li>
-            <li><a href="#catalog" className="hover:text-[#E63946] transition-colors">Colorway Selector</a></li>
-            <li><a href="#specs-comparison" className="hover:text-[#E63946] transition-colors">Technical Spec Sheet</a></li>
-            <li><a href="#combat-logs" className="hover:text-[#E63946] transition-colors">Operator Field Reviews</a></li>
+            <li><Link to="/" className="hover:text-[#E63946] transition-colors">Home & 3D Inspect</Link></li>
+            <li><Link to="/shop" className="hover:text-[#E63946] transition-colors">Shop All Equipment</Link></li>
+            <li><Link to="/about" className="hover:text-[#E63946] transition-colors">About Rottweiler</Link></li>
+            <li><Link to="/reviews" className="hover:text-[#E63946] transition-colors">Fighter Reviews</Link></li>
+            <li><Link to="/contact" className="hover:text-[#E63946] transition-colors">Contact Support</Link></li>
           </ul>
         </div>
 
@@ -116,9 +118,8 @@ export const Footer = () => {
           <ul className="space-y-2 text-xs font-mono">
             <li><span className="text-slate-500">HQ: London, United Kingdom</span></li>
             <li><span className="text-slate-400">Dispatch: Royal Mail 24 Tracked</span></li>
-            <li><a href="#" className="hover:text-[#E63946] transition-colors">Warranty Registration</a></li>
-            <li><a href="#" className="hover:text-[#E63946] transition-colors">Returns Telemetry</a></li>
-            <li><a href="#" className="hover:text-[#E63946] transition-colors">Contact Command</a></li>
+            <li><Link to="/contact" className="hover:text-[#E63946] transition-colors">Warranty & FAQ</Link></li>
+            <li><Link to="/contact" className="hover:text-[#E63946] transition-colors">Returns & Exchanges</Link></li>
           </ul>
         </div>
       </div>
@@ -130,9 +131,9 @@ export const Footer = () => {
             © 2026 ROTTWEILER BOXING LTD. ALL RIGHTS RESERVED // ALL TACTICAL SPECIFICATIONS AUDITED.
           </div>
           <div className="flex space-x-4">
-            <a href="#" className="hover:text-slate-300">PRIVACY PROTOCOL</a>
+            <Link to="/contact" className="hover:text-slate-300">PRIVACY PROTOCOL</Link>
             <span>•</span>
-            <a href="#" className="hover:text-slate-300">TERMS OF ENGAGEMENT</a>
+            <Link to="/contact" className="hover:text-slate-300">TERMS OF ENGAGEMENT</Link>
           </div>
         </div>
       </div>

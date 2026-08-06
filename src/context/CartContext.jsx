@@ -5,18 +5,8 @@ import { soundManager } from '../utils/SoundController';
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const [cartItems, setCartItems] = useState([
-    {
-      id: "rtw-apex-v1-matte-black-16oz",
-      productId: GLOVE_DATA.id,
-      name: GLOVE_DATA.name,
-      subtitle: GLOVE_DATA.subtitle,
-      price: GLOVE_DATA.price,
-      colorway: GLOVE_DATA.colorways[0], // Matte Black
-      size: GLOVE_DATA.sizes[2], // 16oz
-      quantity: 1
-    }
-  ]);
+  // Start with empty cart (user can add items)
+  const [cartItems, setCartItems] = useState([]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
@@ -87,6 +77,10 @@ export const CartProvider = ({ children }) => {
     setCartItems(prev => prev.filter(item => item.id !== itemId));
   };
 
+  const clearCart = () => {
+    setCartItems([]);
+  };
+
   const applyPromo = (code) => {
     soundManager.playClick();
     const cleanCode = code.trim().toUpperCase();
@@ -106,7 +100,7 @@ export const CartProvider = ({ children }) => {
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const discountAmount = subtotal * appliedDiscount;
-  const shippingFee = subtotal >= 80 ? 0 : 4.99; // Free UK Express shipping for orders £80+
+  const shippingFee = 0; // FREE UK Express Shipping on all orders
   const grandTotal = Math.max(0, subtotal - discountAmount + shippingFee);
 
   const completeOrder = (customerDetails) => {
@@ -149,6 +143,7 @@ export const CartProvider = ({ children }) => {
         addToCart,
         updateQuantity,
         removeFromCart,
+        clearCart,
         promoCode,
         setPromoCode,
         applyPromo,
